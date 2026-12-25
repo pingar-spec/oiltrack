@@ -16,29 +16,31 @@
 
     <!-- HEADER / NAVEGACIÓN MÓVIL Y DESKTOP -->
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-md">
-        <div class="max-w-5xl mx-auto px-4 h-16 flex justify-between items-center">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
             
             <!-- LOGO -->
-            <div class="flex items-center gap-2.5">
-                <div class="bg-blue-600 text-white font-black p-2 rounded-xl text-xs tracking-wider shadow">OT</div>
-                <div>
-                    <span class="text-white font-bold text-base tracking-tight block leading-none">OilTrack</span>
-                    <span class="text-[10px] text-blue-400 font-medium">Mobile Enterprise</span>
+            <div class="flex items-center justify-between w-full sm:w-auto">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-blue-600 text-white font-black p-2 rounded-xl text-xs tracking-wider shadow">OT</div>
+                    <div>
+                        <span class="text-white font-bold text-base tracking-tight block leading-none">OilTrack</span>
+                        <span class="text-[10px] text-blue-400 font-medium">Mobile Enterprise</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- ACCESO ADMIN (COMPACTO PARA MÓVIL) -->
-            <div class="flex items-center gap-2">
-                <div id="authAreaNoLog" class="flex items-center gap-1.5">
-                    <input type="text" id="adminUser" placeholder="Usuario" class="px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs w-20 sm:w-24 focus:outline-none focus:border-blue-500">
-                    <input type="password" id="adminPass" placeholder="Clave" class="px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs w-20 sm:w-24 focus:outline-none focus:border-blue-500">
-                    <button type="button" onclick="realizarLogin()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow">
+            <!-- ACCESO ADMIN (ADAPTADO A MÓVIL EN VERTICAL/HORIZONTAL) -->
+            <div class="w-full sm:w-auto flex items-center justify-end">
+                <div id="authAreaNoLog" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <input type="text" id="adminUser" placeholder="Usuario" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs w-full sm:w-24 focus:outline-none focus:border-blue-500">
+                    <input type="password" id="adminPass" placeholder="Clave" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs w-full sm:w-24 focus:outline-none focus:border-blue-500">
+                    <button type="button" onclick="realizarLogin()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow text-center">
                         Entrar
                     </button>
                 </div>
                 <div id="authAreaLog" class="hidden flex items-center gap-2">
                     <span class="text-[11px] text-emerald-400 font-semibold bg-emerald-950/80 px-2 py-1 rounded border border-emerald-800">● Admin</span>
-                    <button type="button" onclick="cerrarSesion()" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs px-2.5 py-1.5 rounded transition">
+                    <button type="button" onclick="cerrarSesion()" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs px-3 py-2 rounded transition">
                         Salir
                     </button>
                 </div>
@@ -46,7 +48,7 @@
         </div>
 
         <!-- PESTAÑAS DE NAVEGACIÓN -->
-        <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 flex justify-center gap-2 overflow-x-auto">
+        <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 flex justify-start sm:justify-center gap-2 overflow-x-auto">
             <button onclick="cambiarPestana('consulta')" id="btnTabConsulta" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white bg-blue-600 shadow whitespace-nowrap">
                 🔍 Consulta por Placa
             </button>

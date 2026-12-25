@@ -11,7 +11,7 @@ public class Servicio {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "vehiculo_id", nullable = false)
     private Vehiculo vehiculo;
 
@@ -19,11 +19,25 @@ public class Servicio {
     private Integer kilometraje;
     private Integer proximoCambioKm;
     private LocalDate fechaServicio;
-    
-    @Column(columnDefinition = "TEXT")
     private String observaciones;
 
-    // Getters y Setters
+    private Double montoTotal = 0.0;
+    private Double montoPagado = 0.0;
+    private Double saldoPendiente = 0.0;
+
+    public Servicio() {
+    }
+
+    @PrePersist
+    @PreUpdate
+    public void calcularSaldo() {
+        double total = this.montoTotal != null ? this.montoTotal : 0.0;
+        double pagado = this.montoPagado != null ? this.montoPagado : 0.0;
+        this.montoTotal = total;
+        this.montoPagado = pagado;
+        this.saldoPendiente = Math.max(0.0, total - pagado);
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -44,4 +58,13 @@ public class Servicio {
 
     public String getObservaciones() { return observaciones; }
     public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
+
+    public Double getMontoTotal() { return montoTotal; }
+    public void setMontoTotal(Double montoTotal) { this.montoTotal = montoTotal; }
+
+    public Double getMontoPagado() { return montoPagado; }
+    public void setMontoPagado(Double montoPagado) { this.montoPagado = montoPagado; }
+
+    public Double getSaldoPendiente() { return saldoPendiente; }
+    public void setSaldoPendiente(Double saldoPendiente) { this.saldoPendiente = saldoPendiente; }
 }
