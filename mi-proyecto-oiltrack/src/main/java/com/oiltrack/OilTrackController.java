@@ -184,7 +184,7 @@ public class OilTrackController {
         String mesActual = YearMonth.now().toString();
         LocalDate finMes = YearMonth.now().atEndOfMonth();
 
-       List> creditosMesDetalle = new ArrayList<>();
+        List<Map<String, Object>> creditosMesDetalle = new ArrayList<>();
         BigDecimal totalCreditoMes = BigDecimal.ZERO;
 
         for (Servicio s : historial) {
