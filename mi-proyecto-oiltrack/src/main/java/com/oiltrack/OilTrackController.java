@@ -262,4 +262,37 @@ public class OilTrackController {
         public String getObservaciones() { return observaciones; }
         public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
     }
+
+    @PostMapping("/limpiar-huerfanos")
+    public ResponseEntity<Object> limpiarHuerfanos() {
+        List<Vehiculo> vehiculos = vehiculoRepository.findAll();
+        int vehiculosBorrados = 0;
+
+        for (Vehiculo v : vehiculos) {
+            if (servicioRepository.countByVehiculo(v) == 0) {
+                vehiculoRepository.delete(v);
+                vehiculosBorrados++;
+            }
+        }
+        vehiculoRepository.flush();
+
+        List<Cliente> clientes = clienteRepository.findAll();
+        int clientesBorrados = 0;
+
+        for (Cliente c : clientes) {
+            if (servicioRepository.countByVehiculoCliente(c) == 0) {
+                try {
+                    clienteRepository.delete(c);
+                    clientesBorrados++;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        clienteRepository.flush();
+
+        return ResponseEntity.ok(Map.of(
+                "vehiculosBorrados", vehiculosBorrados,
+                "clientesBorrados", clientesBorrados
+        ));
+    }
 }
