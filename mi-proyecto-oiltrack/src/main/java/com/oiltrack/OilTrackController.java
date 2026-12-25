@@ -112,11 +112,43 @@ public class OilTrackController {
 
     @DeleteMapping("/servicios/{id}")
     public ResponseEntity<Object> eliminarServicio(@PathVariable Long id) {
-        if (!servicioRepository.existsById(id)) {
+        Optional<Servicio> servicioOpt = servicioRepository.findById(id);
+        if (servicioOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
-        servicioRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("mensaje", "Registro eliminado correctamente", "id", id));
+
+        Servicio servicio = servicioOpt.get();
+        Vehiculo vehiculo = servicio.getVehiculo();
+        Cliente cliente = (vehiculo != null) ? vehiculo.getCliente() : null;
+
+        servicioRepository.delete(servicio);
+        servicioRepository.flush();
+
+        boolean vehiculoEliminado = false;
+        boolean clienteEliminado = false;
+
+        if (vehiculo != null && servicioRepository.countByVehiculo(vehiculo) == 0) {
+            vehiculoRepository.delete(vehiculo);
+            vehiculoRepository.flush();
+            vehiculoEliminado = true;
+        }
+
+        if (cliente != null && servicioRepository.countByVehiculoCliente(cliente) == 0) {
+            try {
+                clienteRepository.delete(cliente);
+                clienteRepository.flush();
+                clienteEliminado = true;
+            } catch (Exception ignored) {
+                // Evita error si el cliente aún conserva otra relación en BD
+            }
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "mensaje", "Registro eliminado correctamente",
+                "id", id,
+                "vehiculoEliminado", vehiculoEliminado,
+                "clienteEliminado", clienteEliminado
+        ));
     }
 
     @GetMapping("/resumen")
@@ -152,7 +184,7 @@ public class OilTrackController {
         String mesActual = YearMonth.now().toString();
         LocalDate finMes = YearMonth.now().atEndOfMonth();
 
-        List<Map<String, Object>> creditosMesDetalle = new ArrayList<>();
+        List> creditosMesDetalle = new ArrayList<>();
         BigDecimal totalCreditoMes = BigDecimal.ZERO;
 
         for (Servicio s : historial) {
