@@ -21,13 +21,21 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     private JwtUtil jwtUtil;
 
     @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return "OPTIONS".equalsIgnoreCase(request.getMethod())
+                || path.startsWith("/api/auth/")
+                || path.startsWith("/api/oiltrack/");
+    }
+
+    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
         final String authHeader = request.getHeader("Authorization");
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String jwt = authHeader.substring(7);
+            String jwt = authHeader.substring(7).trim();
             try {
                 String username = jwtUtil.extractUsername(jwt);
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
@@ -39,7 +47,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
                     }
                 }
             } catch (Exception ignored) {
-                // Token inválido o vencido: no bloqueamos rutas públicas, continuamos la cadena
             }
         }
 
