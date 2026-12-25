@@ -139,7 +139,7 @@ public class OilTrackController {
                 clienteRepository.flush();
                 clienteEliminado = true;
             } catch (Exception ignored) {
-                // Evita error si el cliente aún conserva otra relación en BD
+                // Evita error si el cliente aun conserva otra relacion en BD
             }
         }
 
@@ -184,7 +184,7 @@ public class OilTrackController {
         String mesActual = YearMonth.now().toString();
         LocalDate finMes = YearMonth.now().atEndOfMonth();
 
-        List> creditosMesDetalle = new ArrayList<>();
+       List> creditosMesDetalle = new ArrayList<>();
         BigDecimal totalCreditoMes = BigDecimal.ZERO;
 
         for (Servicio s : historial) {
