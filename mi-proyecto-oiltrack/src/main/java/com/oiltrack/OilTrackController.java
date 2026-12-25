@@ -1,7 +1,9 @@
-package com.oiltrack;
+﻿package com.oiltrack;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -24,6 +26,43 @@ public class OilTrackController {
     @Autowired
     private ServicioRepository servicioRepository;
 
+    @PostConstruct
+    @Transactional
+    public void purgarHuerfanosAlInicio() {
+        try {
+            limpiarHuerfanosInterno();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Map<String, Integer> limpiarHuerfanosInterno() {
+        int vehiculosBorrados = 0;
+        for (Vehiculo v : vehiculoRepository.findAll()) {
+            if (servicioRepository.countByVehiculo(v) == 0) {
+                vehiculoRepository.delete(v);
+                vehiculosBorrados++;
+            }
+        }
+        vehiculoRepository.flush();
+
+        int clientesBorrados = 0;
+        for (Cliente c : clienteRepository.findAll()) {
+            if (servicioRepository.countByVehiculoCliente(c) == 0) {
+                try {
+                    clienteRepository.delete(c);
+                    clientesBorrados++;
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        clienteRepository.flush();
+
+        Map<String, Integer> res = new HashMap<>();
+        res.put("vehiculosBorrados", vehiculosBorrados);
+        res.put("clientesBorrados", clientesBorrados);
+        return res;
+    }
+
     private BigDecimal calcularCredito(String rubro, BigDecimal precio) {
         if (precio == null || precio.compareTo(BigDecimal.ZERO) <= 0) {
             return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
@@ -37,6 +76,7 @@ public class OilTrackController {
     }
 
     @PostMapping("/servicios")
+    @Transactional
     public ResponseEntity<Object> registrarServicio(@RequestBody ServicioRequest request) {
         String placa = request.getPlaca() == null ? "" : request.getPlaca().trim().toUpperCase();
         String telefono = request.getTelefonoCliente() == null ? "" : request.getTelefonoCliente().trim();
@@ -97,7 +137,7 @@ public class OilTrackController {
         long visitasVehiculo = servicioRepository.countByVehiculo(vehiculo);
 
         Map<String, Object> respuesta = new HashMap<>();
-        respuesta.put("mensaje", "Servicio registrado con éxito");
+        respuesta.put("mensaje", "Servicio registrado con exito");
         respuesta.put("servicio", servicioGuardado);
         respuesta.put("visitasVehiculo", visitasVehiculo);
         respuesta.put("creditoGenerado", credito);
@@ -111,6 +151,7 @@ public class OilTrackController {
     }
 
     @DeleteMapping("/servicios/{id}")
+    @Transactional
     public ResponseEntity<Object> eliminarServicio(@PathVariable Long id) {
         Optional<Servicio> servicioOpt = servicioRepository.findById(id);
         if (servicioOpt.isEmpty()) {
@@ -139,7 +180,6 @@ public class OilTrackController {
                 clienteRepository.flush();
                 clienteEliminado = true;
             } catch (Exception ignored) {
-                // Evita error si el cliente aun conserva otra relacion en BD
             }
         }
 
@@ -151,8 +191,16 @@ public class OilTrackController {
         ));
     }
 
+    @PostMapping("/limpiar-huerfanos")
+    @Transactional
+    public ResponseEntity<Object> limpiarHuerfanos() {
+        return ResponseEntity.ok(limpiarHuerfanosInterno());
+    }
+
     @GetMapping("/resumen")
+    @Transactional
     public ResponseEntity<Object> obtenerResumen() {
+        limpiarHuerfanosInterno();
         long totalClientes = clienteRepository.count();
         long totalVehiculos = vehiculoRepository.count();
         long totalServicios = servicioRepository.count();
@@ -184,7 +232,7 @@ public class OilTrackController {
         String mesActual = YearMonth.now().toString();
         LocalDate finMes = YearMonth.now().atEndOfMonth();
 
-        List<Map<String, Object>> creditosMesDetalle = new ArrayList<>();
+        List> creditosMesDetalle = new ArrayList<>();
         BigDecimal totalCreditoMes = BigDecimal.ZERO;
 
         for (Servicio s : historial) {
@@ -261,38 +309,5 @@ public class OilTrackController {
 
         public String getObservaciones() { return observaciones; }
         public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
-    }
-
-    @PostMapping("/limpiar-huerfanos")
-    public ResponseEntity<Object> limpiarHuerfanos() {
-        List<Vehiculo> vehiculos = vehiculoRepository.findAll();
-        int vehiculosBorrados = 0;
-
-        for (Vehiculo v : vehiculos) {
-            if (servicioRepository.countByVehiculo(v) == 0) {
-                vehiculoRepository.delete(v);
-                vehiculosBorrados++;
-            }
-        }
-        vehiculoRepository.flush();
-
-        List<Cliente> clientes = clienteRepository.findAll();
-        int clientesBorrados = 0;
-
-        for (Cliente c : clientes) {
-            if (servicioRepository.countByVehiculoCliente(c) == 0) {
-                try {
-                    clienteRepository.delete(c);
-                    clientesBorrados++;
-                } catch (Exception ignored) {
-                }
-            }
-        }
-        clienteRepository.flush();
-
-        return ResponseEntity.ok(Map.of(
-                "vehiculosBorrados", vehiculosBorrados,
-                "clientesBorrados", clientesBorrados
-        ));
     }
 }

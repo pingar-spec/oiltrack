@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -742,5 +742,38 @@
         actualizarUIAuth();
         actualizarCamposPorRubro();
     </script>
+<script>
+(function () {
+  const KEY_PLACA = "oiltrack_ultima_placa";
+  const KEY_TAB = "oiltrack_tab_activa";
+  window.addEventListener("DOMContentLoaded", () => {
+    const input = document.querySelector("#placaInput, #inputPlaca, input[placeholder*='placa' i]");
+    const savedPlaca = localStorage.getItem(KEY_PLACA);
+    if (input && savedPlaca && !input.value) {
+      input.value = savedPlaca;
+      if (typeof consultarPlaca === "function") {
+        consultarPlaca(savedPlaca);
+      }
+    }
+    document.addEventListener("submit", (e) => {
+      if (input && input.value.trim()) {
+        localStorage.setItem(KEY_PLACA, input.value.trim().toUpperCase());
+      }
+    }, true);
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button, a");
+      if (!btn) return;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      if (txt.includes("consultar") && input && input.value.trim()) {
+        localStorage.setItem(KEY_PLACA, input.value.trim().toUpperCase());
+      }
+      if (txt.includes("consulta por placa") || txt.includes("registrar servicio") || txt.includes("directorio taller")) {
+        localStorage.setItem(KEY_TAB, txt);
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
+
