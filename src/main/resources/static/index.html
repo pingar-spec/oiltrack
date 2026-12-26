@@ -50,28 +50,28 @@
         <!-- PESTAÑAS DE NAVEGACIÓN -->
         <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 flex justify-start sm:justify-center gap-2 overflow-x-auto">
             <button onclick="cambiarPestana('consulta')" id="btnTabConsulta" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white bg-blue-600 shadow whitespace-nowrap">
-                🔍 Consulta por Placa
+                Consulta por Placa
             </button>
             <button onclick="cambiarPestana('gestion')" id="btnTabGestion" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:bg-slate-800 whitespace-nowrap">
-                ⚙️ Registrar Servicio
+                Registrar Servicio
             </button>
             <button onclick="cambiarPestana('listado')" id="btnTabListado" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:bg-slate-800 whitespace-nowrap">
-                📋 Directorio Taller
+                Directorio Taller
             </button>
         </div>
     </header>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="max-w-3xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
+    <main class="max-w-4xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
         
         <!-- ================= VISTA 1: CONSULTA CIUDADANA ================= -->
         <div id="viewConsulta" class="space-y-4">
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-center space-y-3">
                 <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Consulta Vehicular Instantánea</h2>
-                <p class="text-xs text-slate-500">Escanee el código QR o ingrese la placa de su vehículo (ej. DDW-264) para ver el estado de su aceite.</p>
+                <p class="text-xs text-slate-500">Escanee el código QR o ingrese la placa de su vehículo (ej. B5Y-957) para ver el estado de su aceite y crédito.</p>
                 
                 <div class="flex flex-col sm:flex-row gap-2 pt-2">
-                    <input type="text" id="inputPlacaBusqueda" placeholder="Ej. DDW-264" class="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none uppercase font-bold text-slate-800 bg-slate-50 text-center text-base">
+                    <input type="text" id="inputPlacaBusqueda" placeholder="Ej. B5Y-957" class="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none uppercase font-bold text-slate-800 bg-slate-50 text-center text-base">
                     <button type="button" onclick="buscarPorPlaca()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl transition shadow">
                         Consultar
                     </button>
@@ -99,7 +99,11 @@
                                 <th class="p-2.5">Aceite</th>
                                 <th class="p-2.5">KM Actual</th>
                                 <th class="p-2.5">Próximo KM</th>
-                                <th class="p-2.5 rounded-r-lg">Notas</th>
+                                <th class="p-2.5">Total</th>
+                                <th class="p-2.5">Abono</th>
+                                <th class="p-2.5">Crédito</th>
+                                <th class="p-2.5">Notas</th>
+                                <th class="p-2.5 rounded-r-lg">WhatsApp</th>
                             </tr>
                         </thead>
                         <tbody id="tbodyHistorial" class="divide-y divide-slate-200"></tbody>
@@ -116,7 +120,7 @@
             </div>
 
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <h2 class="text-base font-bold text-slate-900">Registrar Mantenimiento</h2>
+                <h2 class="text-base font-bold text-slate-900">Registrar Mantenimiento y Crédito</h2>
                 
                 <form id="oilForm" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -125,8 +129,8 @@
                             <input type="text" id="nombreCliente" required placeholder="Ej. Juan Pérez" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Teléfono</label>
-                            <input type="text" id="telefonoCliente" required placeholder="Ej. 987654321" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Teléfono (9 dígitos)</label>
+                            <input type="text" id="telefonoCliente" required pattern="9[0-9]{8}" placeholder="Ej. 987654321" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none">
                         </div>
                     </div>
 
@@ -161,35 +165,79 @@
                         </div>
                     </div>
 
+                    <!-- BLOQUE DE CRÉDITOS -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Monto Total (S/)</label>
+                            <input type="number" id="montoTotal" step="0.01" min="0" value="0" oninput="actualizarVistaPreviaSaldo()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Abono / Pagado (S/)</label>
+                            <input type="number" id="montoPagado" step="0.01" min="0" value="0" oninput="actualizarVistaPreviaSaldo()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none bg-white">
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <span class="text-[11px] font-bold uppercase text-slate-500">Crédito Pendiente</span>
+                            <span id="previewSaldo" class="text-sm font-extrabold text-amber-700">S/ 0.00</span>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Observaciones</label>
                         <textarea id="observaciones" rows="2" placeholder="Notas..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
                     </div>
 
                     <button type="submit" id="btnSubmitForm" disabled class="w-full bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl cursor-not-allowed text-xs transition">
-                        🔒 Ingrese como Admin
+                        Ingrese como Admin
                     </button>
                 </form>
 
-                <!-- RESULTADO QR -->
-                <div id="resultadoRegistro" class="hidden mt-4 pt-4 border-t border-slate-200 text-center space-y-2">
-                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">¡QR Generado con Éxito!</span>
+                <!-- RESULTADO QR + WHATSAPP -->
+                <div id="resultadoRegistro" class="hidden mt-4 pt-4 border-t border-slate-200 text-center space-y-3">
+                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">QR Generado con Éxito</span>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 inline-block">
                         <img id="imagenQr" src="" alt="QR" class="w-32 h-32 object-contain mx-auto">
                     </div>
                     <p class="text-[10px] text-slate-400 break-all" id="textoQrUrl"></p>
+                    <div>
+                        <a id="btnWhatsappRegistro" href="#" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow">
+                            Enviar Detalle por WhatsApp
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- ================= VISTA 3: DIRECTORIO DE TALLER ================= -->
         <div id="viewListado" class="hidden space-y-4">
+            <!-- TARJETAS DE RESUMEN -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-500">Servicios</p>
+                    <p id="kpiServicios" class="text-xl font-extrabold text-slate-900 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-500">Facturado (S/)</p>
+                    <p id="kpiFacturado" class="text-xl font-extrabold text-blue-700 mt-1">0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-500">Cobrado (S/)</p>
+                    <p id="kpiCobrado" class="text-xl font-extrabold text-emerald-700 mt-1">0.00</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-500">Crédito Pendiente</p>
+                    <p id="kpiCredito" class="text-xl font-extrabold text-rose-700 mt-1">0.00</p>
+                </div>
+            </div>
+
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                <div class="flex justify-between items-center">
+                <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
                     <h2 class="text-base font-bold text-slate-900">Directorio de Servicios</h2>
-                    <button onclick="cargarServicios()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-                        Actualizar
-                    </button>
+                    <div class="flex gap-2">
+                        <input type="text" id="filtroDirectorio" oninput="renderizarTablaServicios()" placeholder="Buscar placa o cliente..." class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-600">
+                        <button onclick="cargarServicios()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                            Actualizar
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="overflow-x-auto">
@@ -200,7 +248,11 @@
                                 <th class="p-2.5">Cliente</th>
                                 <th class="p-2.5">Aceite</th>
                                 <th class="p-2.5">KM Actual</th>
-                                <th class="p-2.5 rounded-r-lg">Próximo KM</th>
+                                <th class="p-2.5">Próximo KM</th>
+                                <th class="p-2.5">Total</th>
+                                <th class="p-2.5">Abono</th>
+                                <th class="p-2.5">Crédito</th>
+                                <th class="p-2.5 rounded-r-lg">WhatsApp</th>
                             </tr>
                         </thead>
                         <tbody id="tablaServicios" class="divide-y divide-slate-200"></tbody>
@@ -218,7 +270,8 @@
 
     <!-- SCRIPT DE CONTROL Y PWA -->
     <script>
-        // Registro de Service Worker para PWA
+        let serviciosCache = [];
+
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js')
                 .then(() => console.log("Service Worker registrado con éxito."))
@@ -234,6 +287,42 @@
             }
             cargarServicios();
         });
+
+        function actualizarVistaPreviaSaldo() {
+            const total = parseFloat(document.getElementById('montoTotal').value) || 0;
+            const pagado = parseFloat(document.getElementById('montoPagado').value) || 0;
+            const saldo = Math.max(0, total - pagado);
+            document.getElementById('previewSaldo').innerText = `S/ ${saldo.toFixed(2)}`;
+        }
+
+        function normalizarTelefonoPe(telefono) {
+            const digitos = String(telefono || '').replace(/\D/g, '');
+            if (digitos.length === 9 && digitos.startsWith('9')) {
+                return '51' + digitos;
+            }
+            return digitos;
+        }
+
+        function construirUrlWhatsApp(telefono, nombreCliente, placa, servicio) {
+            const total = Number(servicio.montoTotal ?? 0);
+            const pagado = Number(servicio.montoPagado ?? total);
+            const saldo = Number(servicio.saldoPendiente ?? Math.max(0, total - pagado));
+            const numero = normalizarTelefonoPe(telefono);
+
+            const lineas = [
+                'OilTrack - Detalle de mantenimiento',
+                nombreCliente ? `Cliente: ${nombreCliente}` : '',
+                `Placa: ${placa || ''}`,
+                servicio.tipoAceite ? `Servicio/Aceite: ${servicio.tipoAceite}` : '',
+                `Total: S/ ${total.toFixed(2)}`,
+                `Abono: S/ ${pagado.toFixed(2)}`,
+                `Crédito pendiente: S/ ${saldo.toFixed(2)}`
+            ].filter(Boolean).join('\n');
+
+            return numero
+                ? `https://wa.me/${numero}?text=${encodeURIComponent(lineas)}`
+                : `https://wa.me/?text=${encodeURIComponent(lineas)}`;
+        }
 
         function cambiarPestana(vista) {
             document.getElementById('viewConsulta').classList.add('hidden');
@@ -277,7 +366,7 @@
                     const data = await response.json();
                     localStorage.setItem("jwt_token", data.token);
                     activarModoAdmin();
-                    alert("¡Sesión iniciada con éxito!");
+                    alert("Sesión iniciada con éxito.");
                 } else {
                     alert("Credenciales incorrectas (Use admin / 123456).");
                 }
@@ -307,7 +396,7 @@
             const btnSubmit = document.getElementById("btnSubmitForm");
             btnSubmit.disabled = true;
             btnSubmit.className = "w-full bg-slate-300 text-slate-500 font-bold py-2.5 px-4 rounded-xl cursor-not-allowed text-xs transition";
-            btnSubmit.innerText = "🔒 Ingrese como Admin";
+            btnSubmit.innerText = "Ingrese como Admin";
         }
 
         function cerrarSesion() {
@@ -344,22 +433,40 @@
                         
                         if (ultimo.kilometraje >= ultimo.proximoCambioKm) {
                             badge.className = "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1.5 bg-rose-100 text-rose-800 border border-rose-200";
-                            badge.innerText = "⚠️ Mantenimiento Vencido";
+                            badge.innerText = "Mantenimiento Vencido";
                         } else {
                             badge.className = "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1.5 bg-emerald-100 text-emerald-800 border border-emerald-200";
-                            badge.innerText = "✅ Motor al Día";
+                            badge.innerText = "Motor al Día";
                         }
 
                         document.getElementById('imgQrConsulta').src = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" + encodeURIComponent(data.vehiculo.placa);
 
                         data.historialServicios.forEach(s => {
+                            const total = Number(s.montoTotal ?? 0);
+                            const pagado = Number(s.montoPagado ?? total);
+                            const saldo = Number(s.saldoPendiente ?? Math.max(0, total - pagado));
+                            const waUrl = construirUrlWhatsApp(
+                                data.vehiculo.cliente.telefono,
+                                data.vehiculo.cliente.nombre,
+                                data.vehiculo.placa,
+                                s
+                            );
+
                             const tr = document.createElement('tr');
                             tr.innerHTML = `
                                 <td class="p-2.5">${new Date(s.fechaServicio).toLocaleDateString()}</td>
                                 <td class="p-2.5 font-medium text-slate-800">${s.tipoAceite}</td>
                                 <td class="p-2.5">${s.kilometraje.toLocaleString()} KM</td>
                                 <td class="p-2.5 font-semibold text-blue-600">${s.proximoCambioKm.toLocaleString()} KM</td>
+                                <td class="p-2.5">S/ ${total.toFixed(2)}</td>
+                                <td class="p-2.5 text-emerald-700">S/ ${pagado.toFixed(2)}</td>
+                                <td class="p-2.5 font-bold ${saldo > 0 ? 'text-rose-600' : 'text-slate-500'}">S/ ${saldo.toFixed(2)}</td>
                                 <td class="p-2.5 text-slate-500">${s.observaciones || 'Ninguna'}</td>
+                                <td class="p-2.5">
+                                    <a href="${waUrl}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap">
+                                        WhatsApp
+                                    </a>
+                                </td>
                             `;
                             tbody.appendChild(tr);
                         });
@@ -376,28 +483,69 @@
 
         async function cargarServicios() {
             try {
-                const response = await fetch('/api/oiltrack/servicios');
-                if (response.ok) {
-                    const servicios = await response.json();
-                    const tbody = document.getElementById('tablaServicios');
-                    tbody.innerHTML = '';
-                    
-                    servicios.forEach(s => {
-                        const tr = document.createElement('tr');
-                        tr.className = "hover:bg-slate-50 transition";
-                        tr.innerHTML = `
-                            <td class="p-2.5 font-bold text-slate-900">${s.vehiculo.placa}</td>
-                            <td class="p-2.5">${s.vehiculo.cliente.nombre}</td>
-                            <td class="p-2.5">${s.tipoAceite}</td>
-                            <td class="p-2.5">${s.kilometraje.toLocaleString()} KM</td>
-                            <td class="p-2.5 font-semibold text-blue-600">${s.proximoCambioKm.toLocaleString()} KM</td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                const [resResumen, resServicios] = await Promise.all([
+                    fetch('/api/oiltrack/resumen'),
+                    fetch('/api/oiltrack/servicios')
+                ]);
+
+                if (resResumen.ok) {
+                    const r = await resResumen.json();
+                    document.getElementById('kpiServicios').innerText = r.totalServicios ?? 0;
+                    document.getElementById('kpiFacturado').innerText = Number(r.totalFacturado ?? 0).toFixed(2);
+                    document.getElementById('kpiCobrado').innerText = Number(r.totalCobrado ?? 0).toFixed(2);
+                    document.getElementById('kpiCredito').innerText = Number(r.totalCreditoPendiente ?? 0).toFixed(2);
+                }
+
+                if (resServicios.ok) {
+                    serviciosCache = await resServicios.json();
+                    renderizarTablaServicios();
                 }
             } catch (error) {
                 console.error(error);
             }
+        }
+
+        function renderizarTablaServicios() {
+            const filtro = (document.getElementById('filtroDirectorio')?.value || '').trim().toLowerCase();
+            const tbody = document.getElementById('tablaServicios');
+            tbody.innerHTML = '';
+
+            const filtrados = serviciosCache.filter(s => {
+                const placa = (s.vehiculo?.placa || '').toLowerCase();
+                const cliente = (s.vehiculo?.cliente?.nombre || '').toLowerCase();
+                return !filtro || placa.includes(filtro) || cliente.includes(filtro);
+            });
+
+            filtrados.forEach(s => {
+                const total = Number(s.montoTotal ?? 0);
+                const pagado = Number(s.montoPagado ?? total);
+                const saldo = Number(s.saldoPendiente ?? Math.max(0, total - pagado));
+                const waUrl = construirUrlWhatsApp(
+                    s.vehiculo?.cliente?.telefono,
+                    s.vehiculo?.cliente?.nombre,
+                    s.vehiculo?.placa,
+                    s
+                );
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-2.5 font-bold text-slate-900">${s.vehiculo.placa}</td>
+                    <td class="p-2.5">${s.vehiculo.cliente.nombre}</td>
+                    <td class="p-2.5">${s.tipoAceite}</td>
+                    <td class="p-2.5">${s.kilometraje.toLocaleString()} KM</td>
+                    <td class="p-2.5 font-semibold text-blue-600">${s.proximoCambioKm.toLocaleString()} KM</td>
+                    <td class="p-2.5">S/ ${total.toFixed(2)}</td>
+                    <td class="p-2.5 text-emerald-700">S/ ${pagado.toFixed(2)}</td>
+                    <td class="p-2.5 font-bold ${saldo > 0 ? 'text-rose-600' : 'text-slate-500'}">S/ ${saldo.toFixed(2)}</td>
+                    <td class="p-2.5">
+                        <a href="${waUrl}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap">
+                            WhatsApp
+                        </a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
         document.getElementById('oilForm').addEventListener('submit', async function(e) {
@@ -409,15 +557,17 @@
             }
 
             const data = {
-                nombreCliente: document.getElementById('nombreCliente').value,
-                telefonoCliente: document.getElementById('telefonoCliente').value,
-                placa: document.getElementById('placa').value.toUpperCase(),
-                marca: document.getElementById('marca').value,
-                modelo: document.getElementById('modelo').value,
-                tipoAceite: document.getElementById('tipoAceite').value,
+                nombreCliente: document.getElementById('nombreCliente').value.trim(),
+                telefonoCliente: document.getElementById('telefonoCliente').value.trim(),
+                placa: document.getElementById('placa').value.trim().toUpperCase(),
+                marca: document.getElementById('marca').value.trim(),
+                modelo: document.getElementById('modelo').value.trim(),
+                tipoAceite: document.getElementById('tipoAceite').value.trim(),
                 kilometraje: parseInt(document.getElementById('kilometraje').value),
                 proximoCambioKm: parseInt(document.getElementById('proximoCambioKm').value),
-                observaciones: document.getElementById('observaciones').value
+                montoTotal: parseFloat(document.getElementById('montoTotal').value) || 0,
+                montoPagado: parseFloat(document.getElementById('montoPagado').value) || 0,
+                observaciones: document.getElementById('observaciones').value.trim()
             };
 
             try {
@@ -437,10 +587,19 @@
                     
                     document.getElementById('imagenQr').src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(resultado.qrCodigo);
                     document.getElementById('textoQrUrl').innerText = resultado.qrCodigo;
+
+                    const waUrl = resultado.whatsappUrl || construirUrlWhatsApp(
+                        data.telefonoCliente,
+                        data.nombreCliente,
+                        data.placa,
+                        resultado.servicio || data
+                    );
+                    document.getElementById('btnWhatsappRegistro').href = waUrl;
                     
                     document.getElementById('oilForm').reset();
+                    actualizarVistaPreviaSaldo();
                     cargarServicios();
-                    alert("¡Mantenimiento registrado con éxito!");
+                    alert("Mantenimiento registrado con éxito.");
                 } else {
                     alert("Error de permisos o sesión expirada.");
                     desactivarModoAdmin();
