@@ -16,7 +16,7 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/oiltrack")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*", methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS})
 public class OilTrackController {
 
     @Autowired
@@ -70,7 +70,10 @@ public class OilTrackController {
 
         Servicio servicioGuardado = servicioRepository.save(servicio);
 
-        String qrData = "https://oiltrack-2.onrender.com/api/oiltrack/vehiculo/" + vehiculo.getPlaca();
+        // QR ahora apunta al número de celular del cliente (enlace directo a WhatsApp)
+        String numCliente = normalizarTelefono(cliente.getTelefono());
+        String qrData = numCliente.isEmpty() ? "" : "https://wa.me/" + numCliente;
+
         String whatsappUrl = construirEnlaceWhatsApp(
                 cliente.getTelefono(),
                 cliente.getNombre(),
@@ -90,6 +93,16 @@ public class OilTrackController {
     @GetMapping("/servicios")
     public List<Servicio> listarServicios() {
         return servicioRepository.findAll();
+    }
+
+    // ✅ AGREGADO: Endpoint para eliminar un servicio desde el Directorio
+    @DeleteMapping("/servicios/{id}")
+    public ResponseEntity<Void> eliminarServicio(@PathVariable Long id) {
+        if (!servicioRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        servicioRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/resumen")

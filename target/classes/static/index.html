@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OilTrack Enterprise - Sistema Móvil de Lubricentro</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,17 +82,9 @@
                             <span id="badgeEstadoMantenimiento" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1.5">Estado</span>
                             <h3 id="infoVehiculo" class="text-base font-bold text-slate-900"></h3>
                             <p id="infoPropietario" class="text-xs text-slate-500 mt-0.5"></p>
-                            <div class="mt-2 flex flex-wrap justify-center sm:justify-start gap-2">
-                                <a id="btnWaConsultaHeader" href="#" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-3 py-1 rounded-lg transition">
-                                    Enviar resumen por WhatsApp
-                                </a>
-                                <button type="button" onclick="eliminarPlacaActual()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold px-3 py-1 rounded-lg transition">
-                                    Borrar placa
-                                </button>
-                            </div>
                         </div>
                         <div class="bg-white p-2 rounded-xl border border-slate-200 shadow-sm inline-block">
-                            <img id="imgQrConsulta" src="" alt="QR" class="w-20 h-20 object-contain mx-auto">
+                            <img id="imgQrConsulta" src="" alt="QR WhatsApp" class="w-20 h-20 object-contain mx-auto">
                         </div>
                     </div>
 
@@ -297,6 +290,72 @@
         </div>
     </main>
 
+    <!-- PLANTILLA OCULTA DEL TICKET DE CAMBIO DE ACEITE (HD PARA CELULAR Y PC) -->
+    <div style="position: fixed; left: -9999px; top: 0; pointer-events: none;">
+        <div id="ticket-aceite" style="width: 420px; font-family: Arial, Helvetica, sans-serif; border: 4px solid #000; border-radius: 16px; background: #141414; color: #fff; overflow: hidden; box-sizing: border-box;">
+            <!-- Parte superior negra -->
+            <div style="padding: 24px 22px 20px;">
+                <div style="text-align: center; margin-bottom: 18px;">
+                    <svg width="92" height="52" viewBox="0 0 64 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto; display: block;">
+                        <path d="M10 14H18V22H10V14Z" fill="#dc2626"/>
+                        <path d="M18 12H36L40 16L54 11L56 15L42 22V28H18V12Z" fill="#dc2626"/>
+                        <rect x="24" y="8" width="8" height="3" fill="#dc2626"/>
+                        <path d="M56 20C56 20 60 25 60 27.5C60 29.4 58.2 31 56 31C53.8 31 52 29.4 52 27.5C52 25 56 20 56 20Z" fill="#dc2626"/>
+                    </svg>
+                </div>
+
+                <div style="background: #fff; color: #111; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: #555; font-weight: bold; text-transform: uppercase;">Fecha</div>
+                    <div id="t-fecha" style="font-size: 22px; font-weight: 800; line-height: 1.2;">-</div>
+                </div>
+
+                <div style="background: #fff; color: #111; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: #555; font-weight: bold; text-transform: uppercase;">Kms</div>
+                    <div id="t-kms" style="font-size: 22px; font-weight: 800; line-height: 1.2;">-</div>
+                </div>
+
+                <div style="background: #fff; color: #111; border-radius: 8px; padding: 8px 14px; margin-bottom: 16px;">
+                    <div style="font-size: 12px; color: #555; font-weight: bold; text-transform: uppercase;">Tipo aceite</div>
+                    <div id="t-aceite" style="font-size: 20px; font-weight: 800; line-height: 1.2;">-</div>
+                </div>
+
+                <div style="display: flex; gap: 8px; text-align: center;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 10px; margin-bottom: 5px; font-weight: bold;">Filtro aceite</div>
+                        <div id="t-f-aceite" style="background: #fff; color: #dc2626; border-radius: 6px; height: 32px; line-height: 32px; font-size: 18px; font-weight: 900;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 10px; margin-bottom: 5px; font-weight: bold;">Filtro aire</div>
+                        <div id="t-f-aire" style="background: #fff; color: #dc2626; border-radius: 6px; height: 32px; line-height: 32px; font-size: 18px; font-weight: 900;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 10px; margin-bottom: 5px; font-weight: bold;">Filtro gasolina</div>
+                        <div id="t-f-gasolina" style="background: #fff; color: #dc2626; border-radius: 6px; height: 32px; line-height: 32px; font-size: 18px; font-weight: 900;"></div>
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 10px; margin-bottom: 5px; font-weight: bold;">Filtro cabina</div>
+                        <div id="t-f-cabina" style="background: #fff; color: #dc2626; border-radius: 6px; height: 32px; line-height: 32px; font-size: 18px; font-weight: 900;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parte inferior roja -->
+            <div style="background: #dc2626; padding: 18px 22px 24px;">
+                <div style="text-align: center; font-size: 21px; font-weight: 900; letter-spacing: 0.8px; margin-bottom: 12px;">
+                    PRÓXIMO CAMBIO
+                </div>
+                <div style="background: #fff; color: #111; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px;">
+                    <div style="font-size: 12px; color: #555; font-weight: bold; text-transform: uppercase;">Kms</div>
+                    <div id="t-prox-kms" style="font-size: 22px; font-weight: 800; line-height: 1.2;">-</div>
+                </div>
+                <div style="background: #fff; color: #111; border-radius: 8px; padding: 8px 14px;">
+                    <div style="font-size: 12px; color: #555; font-weight: bold; text-transform: uppercase;">Placa</div>
+                    <div id="t-prox-fecha" style="font-size: 20px; font-weight: 800; line-height: 1.2;">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <footer class="bg-white border-t border-slate-200 py-4 text-center text-[11px] text-slate-400 mt-8">
         OilTrack Mobile Enterprise &copy; 2026
     </footer>
@@ -362,11 +421,6 @@
                 credito: Number(creditoGenerado || 0)
             });
             localStorage.setItem(key, JSON.stringify(data));
-        }
-
-        function borrarCreditosPlaca(placa) {
-            const key = `oiltrack_creditos_${String(placa || '').trim().toUpperCase()}`;
-            localStorage.removeItem(key);
         }
 
         function calcularCreditoPorRubro(rubro, montoRubro) {
@@ -565,16 +619,13 @@
                         `${data.vehiculo.marca} ${data.vehiculo.modelo} (${data.vehiculo.placa})`;
                     document.getElementById('infoPropietario').innerText = 
                         `Propietario: ${data.vehiculo.cliente.nombre} | Tel: ${data.vehiculo.cliente.telefono}`;
-                    
-                    document.getElementById('btnWaConsultaHeader').href = construirUrlWhatsApp(
-                        data.vehiculo.cliente.telefono,
-                        data.vehiculo.cliente.nombre,
-                        data.vehiculo.placa,
-                        'Resumen de historial',
-                        0
-                    );
 
                     renderizarPanelCreditos(data.vehiculo.placa);
+
+                    // QR apunta al número de celular del cliente (WhatsApp directo)
+                    const numQr = normalizarTelefonoPe(data.vehiculo.cliente.telefono);
+                    const qrTarget = numQr ? `https://wa.me/${numQr}` : data.vehiculo.cliente.telefono;
+                    document.getElementById('imgQrConsulta').src = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" + encodeURIComponent(qrTarget);
 
                     const tbody = document.getElementById('tbodyHistorial');
                     tbody.innerHTML = '';
@@ -591,27 +642,29 @@
                             badge.innerText = "Motor al Día";
                         }
 
-                        document.getElementById('imgQrConsulta').src = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" + encodeURIComponent(data.vehiculo.placa);
-
                         data.historialServicios.forEach(s => {
-                            const waUrl = construirUrlWhatsApp(
-                                data.vehiculo.cliente.telefono,
-                                data.vehiculo.cliente.nombre,
-                                data.vehiculo.placa,
-                                s.tipoAceite,
-                                0
-                            );
+                            const fechaFmt = new Date(s.fechaServicio).toLocaleDateString('es-PE');
+                            const payload = encodeURIComponent(JSON.stringify({
+                                fecha: fechaFmt,
+                                kmActual: Number(s.kilometraje || 0).toLocaleString(),
+                                proximoKm: Number(s.proximoCambioKm || 0).toLocaleString(),
+                                aceite: s.tipoAceite || '',
+                                observaciones: s.observaciones || '',
+                                placa: data.vehiculo.placa,
+                                telefono: data.vehiculo.cliente.telefono || ''
+                            }));
+
                             const tr = document.createElement('tr');
                             tr.innerHTML = `
-                                <td class="p-2.5">${new Date(s.fechaServicio).toLocaleDateString('es-PE')}</td>
+                                <td class="p-2.5">${fechaFmt}</td>
                                 <td class="p-2.5 font-medium text-slate-800">${s.tipoAceite}</td>
-                                <td class="p-2.5">${s.kilometraje.toLocaleString()} KM</td>
-                                <td class="p-2.5 font-semibold text-blue-600">${s.proximoCambioKm.toLocaleString()} KM</td>
+                                <td class="p-2.5">${Number(s.kilometraje || 0).toLocaleString()} KM</td>
+                                <td class="p-2.5 font-semibold text-blue-600">${Number(s.proximoCambioKm || 0).toLocaleString()} KM</td>
                                 <td class="p-2.5 text-slate-500">${s.observaciones || 'Ninguna'}</td>
                                 <td class="p-2.5">
-                                    <a href="${waUrl}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap">
-                                        WhatsApp
-                                    </a>
+                                    <button type="button" onclick="enviarTicketWhatsApp('${payload}')" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg transition whitespace-nowrap">
+                                        Ticket WhatsApp
+                                    </button>
                                 </td>
                             `;
                             tbody.appendChild(tr);
@@ -625,6 +678,65 @@
                 console.error(error);
                 alert('Error al consultar.');
             }
+        }
+
+        async function enviarTicketWhatsApp(encodedData) {
+            const info = JSON.parse(decodeURIComponent(encodedData));
+            const obs = (info.observaciones || '').toLowerCase();
+
+            // Rellenar la plantilla del ticket con los datos reales de esa fila
+            document.getElementById('t-fecha').innerText = info.fecha;
+            document.getElementById('t-kms').innerText = `${info.kmActual} KM`;
+            document.getElementById('t-aceite').innerText = info.aceite;
+            document.getElementById('t-prox-kms').innerText = `${info.proximoKm} KM`;
+            document.getElementById('t-prox-fecha').innerText = info.placa;
+
+            // Marcar automáticamente con ✓ los filtros mencionados en observaciones
+            document.getElementById('t-f-aceite').innerText = obs.includes('aceite') ? '✓' : '';
+            document.getElementById('t-f-aire').innerText = obs.includes('aire') ? '✓' : '';
+            document.getElementById('t-f-gasolina').innerText = obs.includes('gasolina') || obs.includes('combustible') ? '✓' : '';
+            document.getElementById('t-f-cabina').innerText = obs.includes('cabina') ? '✓' : '';
+
+            // Breve espera para asegurar que el texto ya se pintó antes de capturar
+            await new Promise(resolve => setTimeout(resolve, 100));
+
+            const ticketEl = document.getElementById('ticket-aceite');
+            const canvas = await html2canvas(ticketEl, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: '#141414',
+                logging: false
+            });
+
+            canvas.toBlob(async (blob) => {
+                const fileName = `ticket-${info.placa}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                // En celulares: abre compartir directo a WhatsApp con la imagen adjunta
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Ticket OilTrack',
+                            text: `Ticket de cambio de aceite - Placa ${info.placa}`
+                        });
+                        return;
+                    } catch (e) {
+                        console.log('Compartir cancelado', e);
+                    }
+                }
+
+                // En PC: descarga la imagen HD y abre el chat de WhatsApp del cliente
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                const num = normalizarTelefonoPe(info.telefono);
+                const msg = encodeURIComponent(`Hola, te envío tu ticket de cambio de aceite (Placa ${info.placa}).`);
+                const waUrl = num ? `https://wa.me/${num}?text=${msg}` : `https://wa.me/?text=${msg}`;
+                window.open(waUrl, '_blank');
+            }, 'image/png');
         }
 
         async function cargarServicios() {
@@ -694,28 +806,6 @@
             } catch (error) {
                 console.error(error);
                 alert('Error de conexión al eliminar.');
-            }
-        }
-
-        async function eliminarPlacaActual() {
-            if (!placaActualConsultada) return;
-            if (!confirm(`Eliminar la placa ${placaActualConsultada} y todos sus registros de prueba?`)) return;
-            const token = localStorage.getItem('jwt_token');
-            const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
-
-            try {
-                const res = await fetch(`/api/oiltrack/vehiculo/${encodeURIComponent(placaActualConsultada)}`, { method: 'DELETE', headers });
-                if (res.ok) {
-                    borrarCreditosPlaca(placaActualConsultada);
-                    document.getElementById('resultadoBusqueda').classList.add('hidden');
-                    cargarServicios();
-                    alert('Placa eliminada.');
-                } else {
-                    alert('No se pudo eliminar la placa en el servidor (revisa que OilTrackController tenga @DeleteMapping("/vehiculo/{placa}")).');
-                }
-            } catch (error) {
-                console.error(error);
-                alert('Error de conexión al eliminar la placa.');
             }
         }
 
