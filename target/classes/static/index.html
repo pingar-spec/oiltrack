@@ -45,7 +45,7 @@
 
         <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2 flex justify-start sm:justify-center gap-2 overflow-x-auto">
             <button onclick="cambiarPestana('consulta')" id="btnTabConsulta" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-white bg-blue-600 shadow whitespace-nowrap">
-                Consulta por Placa
+                Consulta Vehicular
             </button>
             <button onclick="cambiarPestana('gestion')" id="btnTabGestion" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:bg-slate-800 whitespace-nowrap">
                 Registrar Servicio
@@ -59,14 +59,14 @@
     <!-- CONTENIDO PRINCIPAL -->
     <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1 space-y-6">
 
-        <!-- ================= VISTA 1: CONSULTA POR PLACA ================= -->
+        <!-- ================= VISTA 1: CONSULTA POR PLACA O NOMBRE ================= -->
         <div id="viewConsulta" class="space-y-4">
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 text-center space-y-3 max-w-3xl mx-auto">
                 <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Consulta Vehicular Instantánea</h2>
-                <p class="text-xs text-slate-500">Escanee el código QR o ingrese la placa de su vehículo (ej. B5Y-957) para ver el historial y los créditos acumulados del mes.</p>
+                <p class="text-xs text-slate-500">Ingrese la placa del vehículo o el nombre del cliente para ver el historial de mantenimientos.</p>
                 
                 <div class="flex flex-col sm:flex-row gap-2 pt-2">
-                    <input type="text" id="inputPlacaBusqueda" placeholder="Ej. B5Y-957" class="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none uppercase font-bold text-slate-800 bg-slate-50 text-center text-base">
+                    <input type="text" id="inputPlacaBusqueda" placeholder="Ej. B5Y-957 o Nombre del cliente" class="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none font-bold text-slate-800 bg-slate-50 text-center text-base">
                     <button type="button" onclick="buscarPorPlaca()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl transition shadow">
                         Consultar
                     </button>
@@ -250,7 +250,7 @@
                     <p class="text-[10px] text-slate-400 break-all" id="textoQrUrl"></p>
                     <div class="pt-1">
                         <a id="btnWaRegistro" href="#" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow">
-                            Enviar Detalle y Créditos por WhatsApp
+                            Enviar Detalle por WhatsApp
                         </a>
                     </div>
                 </div>
@@ -481,16 +481,17 @@
             return digitos;
         }
 
-        function construirUrlWhatsApp(telefono, nombreCliente, placa, tipoAceite, precioServicio) {
+        // SIN créditos — solo datos del historial de mantenimiento
+        function construirUrlWhatsApp(telefono, nombreCliente, placa, tipoAceite, kmActual, proximoKm, observaciones) {
             const numero = normalizarTelefonoPe(telefono);
-            const totalCreditos = obtenerTotalCreditosPlaca(placa);
             const lineas = [
                 'OilTrack - Detalle de mantenimiento',
                 nombreCliente ? `Cliente: ${nombreCliente}` : '',
                 `Placa: ${placa || ''}`,
-                tipoAceite ? `Servicio: ${tipoAceite}` : '',
-                precioServicio && Number(precioServicio) > 0 ? `Precio del servicio: S/ ${Number(precioServicio).toFixed(2)}` : '',
-                `Créditos acumulados del mes (fuera del precio): S/ ${totalCreditos.toFixed(2)}`
+                tipoAceite ? `Servicio/Aceite: ${tipoAceite}` : '',
+                kmActual ? `KM Actual: ${Number(kmActual).toLocaleString()} KM` : '',
+                proximoKm ? `Próximo Cambio: ${Number(proximoKm).toLocaleString()} KM` : '',
+                observaciones ? `Notas: ${observaciones}` : ''
             ].filter(Boolean).join('\n');
 
             return numero
@@ -599,41 +600,60 @@
             cierreEl.innerText = `Cierre Mensual: ${fechaCierreMes()} (Ciclo activo)`;
         }
 
+        // Busca por PLACA o por NOMBRE del cliente
         async function buscarPorPlaca() {
-            const placa = document.getElementById('inputPlacaBusqueda').value.trim().toUpperCase();
-            if (!placa) {
-                alert('Ingrese una placa.');
+            const texto = document.getElementById('inputPlacaBusqueda').value.trim();
+            if (!texto) {
+                alert('Ingrese una placa o el nombre del cliente.');
                 return;
             }
 
+            const contenedor = document.getElementById('resultadoBusqueda');
+            const qLower = texto.toLowerCase();
+            const qUpper = texto.toUpperCase();
+
             try {
-                const response = await fetch(`/api/oiltrack/vehiculo/${encodeURIComponent(placa)}`);
-                const contenedor = document.getElementById('resultadoBusqueda');
-                
+                let response = await fetch(`/api/oiltrack/vehiculo/${encodeURIComponent(qUpper)}`);
+                let data = null;
+
                 if (response.ok) {
-                    const data = await response.json();
+                    data = await response.json();
+                } else {
+                    if (!serviciosCache.length) await cargarServicios();
+                    const coincidencia = serviciosCache.find(s =>
+                        (s.vehiculo?.cliente?.nombre || '').toLowerCase().includes(qLower) ||
+                        (s.vehiculo?.placa || '').toLowerCase().includes(qLower)
+                    );
+                    if (coincidencia && coincidencia.vehiculo?.placa) {
+                        const res2 = await fetch(`/api/oiltrack/vehiculo/${encodeURIComponent(coincidencia.vehiculo.placa)}`);
+                        if (res2.ok) data = await res2.json();
+                    }
+                }
+
+                if (data && data.vehiculo) {
                     placaActualConsultada = data.vehiculo.placa;
                     contenedor.classList.remove('hidden');
-                    
-                    document.getElementById('infoVehiculo').innerText = 
+
+                    document.getElementById('infoVehiculo').innerText =
                         `${data.vehiculo.marca} ${data.vehiculo.modelo} (${data.vehiculo.placa})`;
-                    document.getElementById('infoPropietario').innerText = 
+                    document.getElementById('infoPropietario').innerText =
                         `Propietario: ${data.vehiculo.cliente.nombre} | Tel: ${data.vehiculo.cliente.telefono}`;
 
                     renderizarPanelCreditos(data.vehiculo.placa);
 
-                    // QR apunta al número de celular del cliente (WhatsApp directo)
+                    // QR apunta al número de celular registrado (WhatsApp directo)
                     const numQr = normalizarTelefonoPe(data.vehiculo.cliente.telefono);
-                    const qrTarget = numQr ? `https://wa.me/${numQr}` : data.vehiculo.cliente.telefono;
-                    document.getElementById('imgQrConsulta').src = "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" + encodeURIComponent(qrTarget);
+                    const qrTarget = numQr ? `https://wa.me/${numQr}` : (data.vehiculo.cliente.telefono || '');
+                    document.getElementById('imgQrConsulta').src =
+                        "https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=" + encodeURIComponent(qrTarget);
 
                     const tbody = document.getElementById('tbodyHistorial');
                     tbody.innerHTML = '';
-                    
+
                     if (data.historialServicios && data.historialServicios.length > 0) {
                         const ultimo = data.historialServicios[data.historialServicios.length - 1];
                         const badge = document.getElementById('badgeEstadoMantenimiento');
-                        
+
                         if (ultimo.kilometraje >= ultimo.proximoCambioKm) {
                             badge.className = "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider mb-1.5 bg-rose-100 text-rose-800 border border-rose-200";
                             badge.innerText = "Mantenimiento Vencido";
@@ -672,7 +692,7 @@
                     }
                 } else {
                     contenedor.classList.add('hidden');
-                    alert('Vehículo no encontrado.');
+                    alert('No se encontró vehículo con esa placa o nombre.');
                 }
             } catch (error) {
                 console.error(error);
@@ -697,7 +717,6 @@
             document.getElementById('t-f-gasolina').innerText = obs.includes('gasolina') || obs.includes('combustible') ? '✓' : '';
             document.getElementById('t-f-cabina').innerText = obs.includes('cabina') ? '✓' : '';
 
-            // Breve espera para asegurar que el texto ya se pintó antes de capturar
             await new Promise(resolve => setTimeout(resolve, 100));
 
             const ticketEl = document.getElementById('ticket-aceite');
@@ -712,7 +731,6 @@
                 const fileName = `ticket-${info.placa}.png`;
                 const file = new File([blob], fileName, { type: 'image/png' });
 
-                // En celulares: abre compartir directo a WhatsApp con la imagen adjunta
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     try {
                         await navigator.share({
@@ -726,7 +744,6 @@
                     }
                 }
 
-                // En PC: descarga la imagen HD y abre el chat de WhatsApp del cliente
                 const link = document.createElement('a');
                 link.download = fileName;
                 link.href = canvas.toDataURL('image/png');
@@ -766,7 +783,15 @@
                 const v = s.vehiculo || {};
                 const c = v.cliente || {};
                 const creditosMes = obtenerTotalCreditosPlaca(v.placa);
-                const waUrl = construirUrlWhatsApp(c.telefono, c.nombre, v.placa, s.tipoAceite, 0);
+                const waUrl = construirUrlWhatsApp(
+                    c.telefono,
+                    c.nombre,
+                    v.placa,
+                    s.tipoAceite,
+                    s.kilometraje,
+                    s.proximoCambioKm,
+                    s.observaciones
+                );
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition";
@@ -820,7 +845,6 @@
             const placa = document.getElementById('placa').value.trim().toUpperCase();
             const rubro = document.getElementById('rubroBeneficio').value;
             const montoRubro = parseFloat(document.getElementById('montoRubro').value) || 0;
-            const precioServicio = parseFloat(document.getElementById('precioServicio').value) || 0;
             const creditoGenerado = calcularCreditoPorRubro(rubro, montoRubro);
 
             const data = {
@@ -858,14 +882,16 @@
                         data.nombreCliente,
                         placa,
                         data.tipoAceite,
-                        precioServicio
+                        data.kilometraje,
+                        data.proximoCambioKm,
+                        data.observaciones
                     );
 
                     document.getElementById('oilForm').reset();
                     document.getElementById('bannerRecurrente').classList.add('hidden');
                     actualizarCalculoBeneficio();
                     cargarServicios();
-                    alert("Mantenimiento registrado y crédito acumulado con éxito.");
+                    alert("Mantenimiento registrado con éxito.");
                 } else {
                     alert("Error de permisos o sesión expirada.");
                     desactivarModoAdmin();
